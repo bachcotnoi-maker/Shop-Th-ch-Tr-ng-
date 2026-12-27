@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THẠCH TRỌNG SHOP - Blox Fruits v3</title>
+  <style>
+    :root {
+      --bg-dark: #070d1f;
+      --bg-card: #111b36;
+      --bg-card-2: #172447;
+      --neon-cyan: #38bdf8;
+      --neon-pink: #f43f5e;
+      --accent: #6366f1;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #132247 0%, var(--bg-dark) 58%);
+      color: var(--text);
+      padding-bottom: 84px;
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 60;
+      backdrop-filter: blur(14px);
+      background: rgba(10, 18, 42, 0.86);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; color: #fff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+    .brand-text h1 { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; }
+    .brand-text span { font-size: 11px; color: var(--neon-cyan); font-weight: 600; }
+    .auth-btn {
+      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(244,63,94,0.25));
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; padding: 7px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .search-box {
+      margin-top: 10px; display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      border-radius: 12px; padding: 7px 11px;
+    }
+    .search-box input {
+      width: 100%; border: none; background: transparent; color: #fff; font-size: 13px; outline: none;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+
+    .marquee-bar {
+      background: linear-gradient(90deg, rgba(56,189,248,0.12), rgba(244,63,94,0.14));
+      border-bottom: 1px solid var(--border);
+      color: #e2e8f0; font-size: 12px; padding: 6px 10px; overflow: hidden; white-space: nowrap;
+    }
+    .marquee-bar span { display: inline-block; animation: marquee 18s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+    .page { display: none; padding: 12px; }
+    .page.active { display: block; }
+
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .sub-tab {
+      flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .sub-tab.active {
+      background: linear-gradient(135deg, #0284c7, #e11d48);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.25);
+    }
+
+    .section-title {
+      font-size: 14px; font-weight: 800; color: #fff; margin: 4px 0 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .fruit-card {
+      background: linear-gradient(180deg, var(--bg-card-2) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .fruit-card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.5); }
+    .fruit-img {
+      height: 118px; position: relative; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.14), rgba(7,13,31,0.65));
+    }
+    .badge-top {
+      position: absolute; top: 7px; left: 7px;
+      background: rgba(7,13,31,0.78); border: 1px solid rgba(255,255,255,0.16);
+      color: #e2e8f0; font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+    }
+    .fruit-body { padding: 9px 10px 11px; flex: 1; display: flex; flex-direction: column; }
+    .fruit-cat { font-size: 10px; color: var(--neon-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .fruit-name { font-size: 12.5px; font-weight: 800; color: #fff; margin: 2px 0 5px; min-height: 32px; }
+    .fruit-price { font-size: 15px; font-weight: 900; color: #fb7185; margin-bottom: 8px; }
+    .btn-buy {
+      width: 100%; border: none; padding: 9px; border-radius: 11px;
+      background: linear-gradient(90deg, #e11d48, #f43f5e);
+      color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+
+    .rand-card {
+      background: var(--bg-card); border: 1px solid rgba(34,197,94,0.45);
+      border-radius: 16px; overflow: hidden;
+    }
+    .rand-banner {
+      background: linear-gradient(135deg, #059669, #10b981, #0ea5e9);
+      padding: 16px 8px; text-align: center; color: #fff;
+    }
+    .rand-banner h3 { font-size: 13px; font-weight: 900; }
+    .rand-banner .big-price { font-size: 20px; font-weight: 900; color: #fef08a; margin-top: 4px; }
+    .rand-body { padding: 10px; }
+    .status-ok {
+      display: inline-block; font-size: 10.5px; font-weight: 700; color: #4ade80;
+      background: rgba(34,197,94,0.14); padding: 2px 8px; border-radius: 999px; margin: 6px 0;
+    }
+    .price-tag {
+      display: inline-block; background: #e11d48; color: #fff;
+      font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 7px; margin-bottom: 8px;
+    }
+
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .panel h2 { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .note-box {
+      background: rgba(56,189,248,0.1); border-left: 3px solid var(--neon-cyan);
+      padding: 10px; border-radius: 10px; font-size: 12px; color: #cbd5e1; margin-bottom: 12px; line-height: 1.5;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b1328; color: #fff; font-size: 13px; outline: none;
+    }
+    .btn-zalo {
+      width: 100%; border: none; padding: 11px; border-radius: 11px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #041024; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    }
+    .btn-outline {
+      flex: 1; padding: 9px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: #fff; font-weight: 700; cursor: pointer; font-size: 12.5px;
+    }
+
+    .order-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      margin-bottom: 8px; background: rgba(7,13,31,0.55); font-size: 12.5px; color: #e2e8f0;
+    }
+    .code-box {
+      background: #060b18; color: var(--neon-cyan); padding: 7px 9px; border-radius: 8px;
+      font-family: monospace; font-size: 11.5px; margin-top: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .mini-btn {
+      background: var(--neon-pink); color: #fff; border: none; padding: 4px 8px;
+      border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Chatbot Drawer */
+    .chat-fab {
+      position: fixed; right: 16px; bottom: 78px; z-index: 75;
+      width: 54px; height: 54px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff; font-size: 24px; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.35);
+    }
+    .chat-drawer {
+      position: fixed; right: 12px; left: 12px; bottom: 140px; max-width: 516px; margin: 0 auto;
+      background: #0d1730; border: 1px solid rgba(56,189,248,0.35); border-radius: 18px;
+      z-index: 80; display: none; flex-direction: column; max-height: 62vh; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.55);
+    }
+    .chat-drawer.show { display: flex; }
+    .chat-head {
+      padding: 11px 14px; background: rgba(56,189,248,0.14); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13.5px;
+    }
+    .chat-msgs { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .msg { max-width: 85%; padding: 9px 11px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; }
+    .msg.bot { background: #19284f; color: #f1f5f9; align-self: flex-start; border-bottom-left-radius: 3px; }
+    .msg.user { background: #e11d48; color: #fff; align-self: flex-end; border-bottom-right-radius: 3px; }
+    .chat-quick { display: flex; gap: 6px; padding: 0 12px 8px; flex-wrap: wrap; }
+    .chip {
+      font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--neon-cyan); cursor: pointer;
+    }
+    .chat-input { display: flex; gap: 6px; padding: 9px 10px; border-top: 1px solid var(--border); background: #091022; }
+    .chat-input input {
+      flex: 1; border: 1px solid var(--border); background: #111d3a; color: #fff;
+      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; outline: none;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 540px; height: 66px;
+      backdrop-filter: blur(14px); background: rgba(9, 16, 36, 0.92);
+      border-top: 1px solid var(--border); display: flex; z-index: 70;
+    }
+    .nav-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--neon-cyan); }
+    .nav-btn span.ico { font-size: 18px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
+      display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: #101c3a; border: 1px solid rgba(255,255,255,0.16);
+      width: 100%; max-width: 380px; border-radius: 18px; padding: 18px;
+    }
+    .modal h3 { font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-logo">TT</div>
+        <div class="brand-text">
+          <h1>THẠCH TRỌNG SHOP</h1>
+          <span>Blox Fruits v3 • Zalo 0395610467</span>
+        </div>
+      </div>
+      <button class="auth-btn" id="headerAuthBtn" onclick="openAuthModal()">Đăng nhập</button>
+    </div>
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Tìm trái 2D Blox Fruits (Dragon, Kitsune, Dough...)" oninput="renderShop()" />
+    </div>
+  </header>
+
+  <div class="marquee-bar">
+    <span>⚡ THẠCH TRỌNG SHOP v3 • Giao diện 2D Blox Fruits sắc nét • Nạp thẻ kiểm tra định dạng & tự cấp tiền khi quay về shop • Hỗ trợ Chat Bot 24/7 ⚡</span>
+  </div>
+
+  <!-- TAB 1: CỬA HÀNG -->
+  <div class="page active" id="page-shop">
+    <div class="sub-tabs">
+      <button class="sub-tab active" id="subFruit" onclick="switchShopSection('fruit')">🍎 Trái Ác Quỷ 2D</button>
+      <button class="sub-tab" id="subAcc" onclick="switchShopSection('acc')">🎲 Acc Random</button>
+    </div>
+
+    <div id="section-fruit">
+      <div class="section-title">
+        <span>Trái Ác Quỷ Rương (2D Style)</span>
+        <span style="font-size:11px;color:var(--muted);" id="fruitCount">24 trái</span>
+      </div>
+      <div class="grid-2" id="fruitGrid"></div>
+    </div>
+
+    <div id="section-acc" style="display:none;">
+      <div class="section-title"><span>Acc Random Blox Fruit</span></div>
+      <div class="grid-2" id="accGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: NẠP TIỀN -->
+  <div class="page" id="page-topup">
+    <div class="panel">
+      <h2>💳 Nạp Thẻ Cào & Xác Minh</h2>
+      <div class="note-box">
+        <b>Lưu ý kỹ thuật:</b> Trình duyệt web không thể tự đọc cơ sở dữ liệu mật của nhà mạng để biết thẻ đã dùng hay hết hạn. Web sẽ <b>kiểm tra đúng định dạng nhà mạng, mã thẻ, seri</b> và chống trùng thẻ đã gửi, sau đó mở Zalo Admin <b>0395610467</b> để gửi duyệt. Khi bạn quay lại shop, bản này có thể <b>tự cấp tiền tạm (chờ đối soát Admin)</b> hoặc giữ trạng thái chờ duyệt tùy chế độ.
+      </div>
+      <div class="form-group">
+        <label>Nhà mạng</label>
+        <select id="cardTelco">
+          <option value="Viettel">Viettel</option>
+          <option value="Vinaphone">Vinaphone</option>
+          <option value="Mobifone">Mobifone</option>
+          <option value="Zing">Zing</option>
+          <option value="Garena">Garena</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mệnh giá</label>
+        <select id="cardAmount">
+          <option value="10000">10.000đ</option>
+          <option value="20000">20.000đ</option>
+          <option value="50000">50.000đ</option>
+          <option value="100000">100.000đ</option>
+          <option value="200000">200.000đ</option>
+          <option value="500000">500.000đ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Số thẻ cào (Mã thẻ)</label>
+        <input type="text" id="cardPin" inputmode="numeric" placeholder="Ví dụ: 13-15 số (Viettel)" />
+      </div>
+      <div class="form-group">
+        <label>Số Seri thẻ</label>
+        <input type="text" id="cardSerial" inputmode="numeric" placeholder="Ví dụ: 11-15 số (Viettel)" />
+      </div>
+      <div class="form-group">
+        <label>Chế độ khi quay về shop</label>
+        <select id="topupMode">
+          <option value="auto_credit">Tự cấp tiền tạm khi quay về (cần Admin đối soát)</option>
+          <option value="pending_only">Chỉ lưu chờ phê duyệt (chưa cộng tiền)</option>
+        </select>
+      </div>
+      <button class="btn-zalo" onclick="submitTopup()">Kiểm Tra & Gửi Zalo Admin → Quay Về Shop</button>
+    </div>
+
+    <div class="panel">
+      <h2>📜 Lịch sử nạp thẻ</h2>
+      <div id="topupHistory"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: ĐƠN HÀNG -->
+  <div class="page" id="page-orders">
+    <div class="panel">
+      <h2>📦 Đơn Hàng & Trao Đổi Riêng Zalo</h2>
+      <div class="note-box">
+        Sau khi bấm mua, đơn sẽ gửi sang Zalo Admin <b>0395610467</b>. Mọi trao đổi bàn giao tài khoản/trái diễn ra riêng tư giữa bạn và Admin qua Zalo (shop không can thiệp).
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TÀI KHOẢN -->
+  <div class="page" id="page-account">
+    <div class="panel" id="accountPanel"></div>
+  </div>
+
+  <!-- Chatbot FAB & Drawer -->
+  <button class="chat-fab" onclick="toggleChat()" title="Chat Bot Hỗ Trợ">💬</button>
+  <div class="chat-drawer" id="chatDrawer">
+    <div class="chat-head">
+      <span>🤖 Trợ Lý Thạch Trọng Shop</span>
+      <button class="mini-btn" onclick="toggleChat()">Đóng</button>
+    </div>
+    <div class="chat-quick">
+      <button class="chip" onclick="askQuick('số điện thoại Zalo của admin là gì')">Zalo Admin?</button>
+      <button class="chip" onclick="askQuick('Shop uy tín ko')">Shop uy tín ko?</button>
+      <button class="chip" onclick="askQuick('nạp thẻ kiểm tra sao')">Kiểm tra thẻ?</button>
+      <button class="chip" onclick="askQuick('có những gói acc random nào')">Acc random?</button>
+    </div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg bot">Xin chào! Mình là chatbot hỗ trợ của <b>Thạch Trọng Shop</b>. Bạn cần hỏi gì về Zalo Admin, uy tín shop, nạp thẻ hay mua Trái/Acc?</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="mini-btn" onclick="sendChat()">Gửi</button>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('shop', this)"><span class="ico">🏪</span>Cửa hàng</button>
+    <button class="nav-btn" onclick="switchTab('topup', this)"><span class="ico">💳</span>Nạp tiền</button>
+    <button class="nav-btn" onclick="switchTab('orders', this)"><span class="ico">🧾</span>Đơn hàng</button>
+    <button class="nav-btn" onclick="switchTab('account', this)"><span class="ico">👤</span>Tài khoản</button>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal">
+      <h3 id="authTitle">Đăng nhập tài khoản</h3>
+      <div class="form-group">
+        <label>Tên đăng nhập</label>
+        <input type="text" id="authUser" placeholder="Nhập tên tài khoản" />
+      </div>
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="authPass" placeholder="Nhập mật khẩu" />
+      </div>
+      <button class="btn-buy" onclick="handleAuthSubmit()" id="authSubmitBtn">Đăng nhập</button>
+      <div class="modal-actions">
+        <button class="btn-outline" onclick="toggleAuthMode()" id="authToggleBtn">Chưa có nick? Đăng ký</button>
+        <button class="btn-outline" onclick="closeAuthModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zalo Modal -->
+  <div class="modal-bg" id="zaloModal">
+    <div class="modal">
+      <h3 id="zaloModalTitle">✅ Đã soạn tin nhắn Zalo!</h3>
+      <p id="zaloModalDesc" style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px;line-height:1.45;"></p>
+      <textarea id="zaloTextPreview" readonly style="width:100%;height:115px;padding:9px;border-radius:10px;border:1px solid var(--border);background:#070d1f;color:#38bdf8;font-size:12px;font-family:monospace;"></textarea>
+      <div class="modal-actions">
+        <button class="btn-zalo" onclick="copyZaloText()">📋 Copy</button>
+        <button class="btn-outline" onclick="openZaloApp()">Mở Zalo Admin</button>
+      </div>
+      <button class="btn-outline" style="width:100%;margin-top:8px;" onclick="closeZaloModal()">Quay về shop</button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_ZALO = "0395610467";
+    const STORE_KEY = "thachtrong_shop_v3_store";
+
+    const FRUITS = [
+      { id: "quake", name: "Trái Quake (Rương)", price: 7000, body: "#2563eb", accent: "#93c5fd", shape: "cube" },
+      { id: "love", name: "Trái Love (Rương)", price: 10000, body: "#ec4899", accent: "#fbcfe8", shape: "heart" },
+      { id: "spider", name: "Trái Spider (Rương)", price: 10000, body: "#e2e8f0", accent: "#475569", shape: "web" },
+      { id: "sound", name: "Trái Sound (Rương)", price: 12000, body: "#7e22ce", accent: "#f0abfc", shape: "wave" },
+      { id: "phoenix", name: "Trái Phoenix (Rương)", price: 12000, body: "#0ea5e9", accent: "#fde047", shape: "flame" },
+      { id: "blizzard", name: "Trái Blizzard (Rương)", price: 16000, body: "#38bdf8", accent: "#f0f9ff", shape: "ice" },
+      { id: "trex", name: "Trái T-Rex (Rương)", price: 20000, body: "#57534e", accent: "#fca5a5", shape: "fang" },
+      { id: "shadow", name: "Trái Shadow (Rương)", price: 24000, body: "#3b0764", accent: "#c084fc", shape: "bat" },
+      { id: "gravity", name: "Trái Gravity (Rương)", price: 24000, body: "#6d28d9", accent: "#f472b6", shape: "orb" },
+      { id: "mammoth", name: "Trái Mammoth (Rương)", price: 24000, body: "#1e1b4b", accent: "#fbbf24", shape: "tusk" },
+      { id: "rumble", name: "Trái Rumble (Rương)", price: 28000, body: "#0284c7", accent: "#67e8f9", shape: "bolt" },
+      { id: "spirit", name: "Trái Spirit (Rương)", price: 28000, body: "#2563eb", accent: "#f43f5e", shape: "split" },
+      { id: "pain", name: "Trái Pain (Rương)", price: 28000, body: "#fb923c", accent: "#fff7ed", shape: "band" },
+      { id: "portal", name: "Trái Portal (Rương)", price: 35000, body: "#06b6d4", accent: "#cffafe", shape: "ring" },
+      { id: "buddha", name: "Trái Buddha (Rương)", price: 35000, body: "#facc15", accent: "#f97316", shape: "monk" },
+      { id: "dough", name: "Trái Dough (Rương)", price: 40000, body: "#f59e0b", accent: "#fef3c7", shape: "swirl" },
+      { id: "gas", name: "Trái Gas (Rương)", price: 44000, body: "#4338ca", accent: "#38bdf8", shape: "cloud" },
+      { id: "control", name: "Trái Control (Rương)", price: 70000, body: "#1d4ed8", accent: "#bae6fd", shape: "cube" },
+      { id: "yeti", name: "Trái Yeti (Rương)", price: 80000, body: "#1e40af", accent: "#e0f2fe", shape: "ice" },
+      { id: "tiger", name: "Trái Tiger (Rương)", price: 80000, body: "#ea580c", accent: "#fde047", shape: "stripe" },
+      { id: "venom", name: "Trái Venom (Rương)", price: 120000, body: "#881337", accent: "#c084fc", shape: "fang" },
+      { id: "kitsune", name: "Trái Kitsune (Rương)", price: 149000, body: "#1d4ed8", accent: "#22d3ee", shape: "fox" },
+      { id: "magnet", name: "Trái Magnet (Rương)", price: 199000, body: "#334155", accent: "#38bdf8", shape: "ring" },
+      { id: "dragon", name: "Trái Dragon West or East (Rương)", price: 500000, body: "#16a34a", accent: "#facc15", shape: "flame" }
+    ];
+
+    const RANDOM_ACCS = [
+      { id: "rand10", shortLabel: "10k", name: "Random Acc Blox Fruit 10K", price: 10000, label: "10.000Đ", desc: "Gói Random giá rẻ, trao đổi riêng qua Zalo" },
+      { id: "rand20", shortLabel: "20k", name: "Random Acc Blox Fruit 20K", price: 20000, label: "20.000Đ", desc: "Gói Random 20K, trao đổi riêng qua Zalo" },
+      { id: "rand50", shortLabel: "50k", name: "Random Acc Blox Fruit 50K", price: 50000, label: "50.000Đ", desc: "Gói Random 50K, trao đổi riêng qua Zalo" }
+    ];
+
+    const TELCO_RULES = {
+      Viettel:   { pin: [13, 15], serial: [11, 15] },
+      Vinaphone: { pin: [12, 14], serial: [12, 14] },
+      Mobifone:  { pin: [12, 15], serial: [12, 15] },
+      Zing:      { pin: [9, 12],  serial: [12, 12] },
+      Garena:    { pin: [16, 16], serial: [12, 15] }
+    };
+
+    let state = loadState();
+    let isRegisterMode = false;
+    let pendingAutoCredit = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { users: {}, currentUser: null, usedCards: [] };
+    }
+    function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function getUser() { return state.currentUser ? (state.users[state.currentUser] || null) : null; }
+    function fmt(n) { return Number(n).toLocaleString("vi-VN") + "đ"; }
+
+    function fruit2DSVG(f) {
+      return `
+        <svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true">
+          <defs>
+            <linearGradient id="bf_${f.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${f.body}"/>
+              <stop offset="100%" stop-color="${f.accent}"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 32 C60 15, 76 12, 82 22" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="47" cy="24" rx="10" ry="5" transform="rotate(-22 47 24)" fill="#4ade80" stroke="#090d16" stroke-width="2.5"/>
+          <rect x="24" y="34" width="72" height="72" rx="22" fill="url(#bf_${f.id})" stroke="#090d16" stroke-width="4"/>
+          <path d="M36 52 Q60 44 84 52" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="46" cy="68" r="7" fill="#090d16"/>
+          <circle cx="74" cy="68" r="7" fill="#090d16"/>
+          <circle cx="44" cy="65" r="2.3" fill="#fff"/>
+          <circle cx="72" cy="65" r="2.3" fill="#fff"/>
+          <path d="M46 86 Q60 95 74 86" fill="none" stroke="#090d16" stroke-width="4" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function renderShop() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = FRUITS.filter(f => f.name.toLowerCase().includes(q));
+      document.getElementById("fruitCount").textContent = filtered.length + " trái";
+      document.getElementById("fruitGrid").innerHTML = filtered.map(f => `
+        <div class="fruit-card">
+          <div class="fruit-img">
+            <span class="badge-top">2D Blox Fruits</span>
+            ${fruit2DSVG(f)}
+          </div>
+          <div class="fruit-body">
+            <div class="fruit-cat">Trái Rương</div>
+            <div class="fruit-name">${f.name}</div>
+            <div class="fruit-price">${fmt(f.price)}</div>
+            <button class="btn-buy" onclick="buyFruit('${f.id}')">Mua & Gửi Zalo</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("accGrid").innerHTML = RANDOM_ACCS.map(a => `
+        <div class="rand-card">
+          <div class="rand-banner">
+            <h3>RANDOM ACC</h3>
+            <div class="big-price">${a.label}</div>
+          </div>
+          <div class="rand-body">
+            <div style="font-size:13px;font-weight:800;color:#fff;">${a.name}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${a.desc}</div>
+            <div class="status-ok">● Còn hàng</div><br/>
+            <div class="price-tag">${fmt(a.price)}</div>
+            <button class="btn-buy" onclick="buyRandomAcc('${a.id}')">Mua & Gửi Zalo</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function switchShopSection(sec) {
+      document.getElementById("section-fruit").style.display = sec === "fruit" ? "block" : "none";
+      document.getElementById("section-acc").style.display = sec === "acc" ? "block" : "none";
+      document.getElementById("subFruit").classList.toggle("active", sec === "fruit");
+      document.getElementById("subAcc").classList.toggle("active", sec === "acc");
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderAccount(); renderOrders(); renderTopupHistory();
+    }
+
+    function updateHeader() {
+      const u = getUser();
+      document.getElementById("headerAuthBtn").textContent = u ? `${u.username} • ${fmt(u.balance)}` : "Đăng nhập";
+    }
+
+    function openAuthModal() {
+      if (getUser()) { switchTab("account", document.querySelectorAll(".nav-btn")[3]); return; }
+      isRegisterMode = false; updateAuthModalText();
+      document.getElementById("authModal").classList.add("show");
+    }
+    function closeAuthModal() { document.getElementById("authModal").classList.remove("show"); }
+    function toggleAuthMode() { isRegisterMode = !isRegisterMode; updateAuthModalText(); }
+    function updateAuthModalText() {
+      document.getElementById("authTitle").textContent = isRegisterMode ? "Đăng ký tài khoản" : "Đăng nhập tài khoản";
+      document.getElementById("authSubmitBtn").textContent = isRegisterMode ? "Đăng ký" : "Đăng nhập";
+      document.getElementById("authToggleBtn").textContent = isRegisterMode ? "Đã có nick? Đăng nhập" : "Chưa có nick? Đăng ký";
+    }
+
+    function handleAuthSubmit() {
+      const username = document.getElementById("authUser").value.trim();
+      const password = document.getElementById("authPass").value.trim();
+      if (!username || !password) return alert("Nhập đủ tên đăng nhập và mật khẩu!");
+      if (isRegisterMode) {
+        if (state.users[username]) return alert("Tên đăng nhập đã tồn tại!");
+        state.users[username] = { username, password, balance: 0, orders: [], cards: [] };
+        state.currentUser = username; saveState();
+        alert("Đăng ký thành công!");
+      } else {
+        const u = state.users[username];
+        if (!u || u.password !== password) return alert("Sai tên đăng nhập hoặc mật khẩu!");
+        state.currentUser = username; saveState();
+      }
+      closeAuthModal(); updateHeader(); renderAccount(); renderOrders(); renderTopupHistory();
+    }
+
+    function logout() {
+      state.currentUser = null; saveState();
+      updateHeader(); renderAccount(); renderOrders(); renderTopupHistory();
+    }
+
+    function validateCard(telco, pin, serial) {
+      const digitsPin = pin.replace(/\D/g, "");
+      const digitsSerial = serial.replace(/\D/g, "");
+      if (digitsPin !== pin || digitsSerial !== serial) {
+        return { ok: false, reason: "Số thẻ và số seri chỉ được chứa chữ số." };
+      }
+      const rule = TELCO_RULES[telco];
+      if (!rule) return { ok: false, reason: "Nhà mạng không hợp lệ." };
+      if (digitsPin.length < rule.pin[0] || digitsPin.length > rule.pin[1]) {
+        return { ok: false, reason: `Mã thẻ ${telco} phải dài ${rule.pin[0]}–${rule.pin[1]} số.` };
+      }
+      if (digitsSerial.length < rule.serial[0] || digitsSerial.length > rule.serial[1]) {
+        return { ok: false, reason: `Số seri ${telco} phải dài ${rule.serial[0]}–${rule.serial[1]} số.` };
+      }
+      const key = `${telco}|${digitsPin}|${digitsSerial}`;
+      if (state.usedCards.includes(key)) {
+        return { ok: false, reason: "Thẻ này đã từng được gửi trên hệ thống (nghi ngờ trùng/đã dùng)." };
+      }
+      return { ok: true, key, digitsPin, digitsSerial };
+    }
+
+    function submitTopup() {
+      const u = getUser();
+      if (!u) return openAuthModal();
+      const telco = document.getElementById("cardTelco").value;
+      const amount = Number(document.getElementById("cardAmount").value);
+      const pin = document.getElementById("cardPin").value.trim();
+      const serial = document.getElementById("cardSerial").value.trim();
+      const mode = document.getElementById("topupMode").value;
+
+      const check = validateCard(telco, pin, serial);
+      if (!check.ok) {
+        return alert("❌ Kiểm tra thẻ không đạt:\n" + check.reason);
+      }
+
+      state.usedCards.push(check.key);
+      const cardRecord = {
+        telco, amount, pin: check.digitsPin, serial: check.digitsSerial,
+        status: mode === "auto_credit" ? "Đã cấp tạm (chờ đối soát)" : "Chờ Admin duyệt",
+        time: new Date().toLocaleString("vi-VN")
+      };
+      u.cards.unshift(cardRecord);
+
+      pendingAutoCredit = mode === "auto_credit" ? { username: u.username, amount, cardIndex: 0 } : null;
+      saveState();
+
+      const msg = `NẠP THẺ SHOP THẠCH TRỌNG\nTài khoản: ${u.username}\nLoại thẻ: ${telco}\nMệnh giá: ${fmt(amount)}\nSố thẻ: ${check.digitsPin}\nSố seri: ${check.digitsSerial}`;
+      document.getElementById("cardPin").value = "";
+      document.getElementById("cardSerial").value = "";
+      renderTopupHistory();
+
+      showZaloModal(
+        "✅ Hợp lệ định dạng • Gửi Zalo Admin",
+        `Đã lưu thẻ và copy tin nhắn. Gửi cho Zalo <b>${ADMIN_ZALO}</b> để duyệt; khi bấm <b>Quay về shop</b> sẽ xử lý theo chế độ bạn chọn.`,
+        msg,
+        true
+      );
+    }
+
+    function closeZaloModal() {
+      document.getElementById("zaloModal").classList.remove("show");
+      if (pendingAutoCredit) {
+        const u = state.users[pendingAutoCredit.username];
+        if (u) {
+          u.balance += pendingAutoCredit.amount;
+          saveState();
+          updateHeader();
+          renderAccount();
+          renderTopupHistory();
+          alert(`💳 Đã tự cấp tạm ${fmt(pendingAutoCredit.amount)} cho ${u.username} (vui lòng chờ Admin đối soát thẻ trên Zalo).`);
+        }
+        pendingAutoCredit = null;
+      }
+    }
+
+    function buyFruit(id) {
+      const u = getUser();
+      if (!u) return openAuthModal();
+      const f = FRUITS.find(x => x.id === id);
+      const msg = `Bán ${f.name} Cho Tài khoản tên ${u.username}`;
+      u.orders.unshift({ type: "Trái Ác Quỷ", name: f.name, price: f.price, detail: msg, status: "Chờ Admin phản hồi Zalo", time: new Date().toLocaleString("vi-VN") });
+      saveState(); renderOrders();
+      showZaloModal(
+        "📩 Đã gửi yêu cầu mua Trái",
+        `Tin nhắn đã copy. Chờ Admin nhắn lại và trao đổi riêng qua Zalo <b>${ADMIN_ZALO}</b>.`,
+        msg, true
+      );
+    }
+
+    function buyRandomAcc(id) {
+      const u = getUser();
+      if (!u) return openAuthModal();
+      const a = RANDOM_ACCS.find(x => x.id === id);
+      const msg = `Bán ACC ${a.shortLabel} Cho Tài khoản tên ${u.username}`;
+      u.orders.unshift({ type: "Acc Random", name: a.name, price: a.price, detail: msg, status: "Chờ Admin phản hồi Zalo", time: new Date().toLocaleString("vi-VN") });
+      saveState(); renderOrders();
+      showZaloModal(
+        "📩 Đã gửi yêu cầu mua Acc",
+        `Tin nhắn đã copy. Chờ Admin nhắn lại và trao đổi riêng qua Zalo <b>${ADMIN_ZALO}</b>.`,
+        msg, true
+      );
+    }
+
+    function showZaloModal(title, desc, msg, autoOpen) {
+      document.getElementById("zaloModalTitle").textContent = title;
+      document.getElementById("zaloModalDesc").innerHTML = desc;
+      document.getElementById("zaloTextPreview").value = msg;
+      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+      document.getElementById("zaloModal").classList.add("show");
+      if (autoOpen) setTimeout(() => openZaloApp(), 450);
+    }
+
+    function copyZaloText() {
+      const el = document.getElementById("zaloTextPreview");
+      el.select(); document.execCommand("copy");
+      if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(() => {});
+      alert("Đã copy!");
+    }
+    function openZaloApp() { window.open("https://zalo.me/" + ADMIN_ZALO, "_blank"); }
+
+    function renderTopupHistory() {
+      const u = getUser();
+      const box = document.getElementById("topupHistory");
+      if (!u || !u.cards.length) { box.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">Chưa có thẻ nạp.</div>`; return; }
+      box.innerHTML = u.cards.map(c => `
+        <div class="order-item">
+          <b>${c.telco} - ${fmt(c.amount)}</b> • <span style="color:var(--amber);font-weight:700;">${c.status}</span><br/>
+          Số thẻ: ${c.pin} | Seri: ${c.serial}<br/>
+          <span style="font-size:11px;color:var(--muted);">${c.time}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderOrders() {
+      const u = getUser();
+      const box = document.getElementById("ordersList");
+      if (!u) { box.innerHTML = `<div style="font-size:13px;color:var(--muted);">Đăng nhập để xem đơn hàng.</div>`; return; }
+      if (!u.orders.length) { box.innerHTML = `<div style="font-size:13px;color:var(--muted);">Chưa có đơn hàng.</div>`; return; }
+      box.innerHTML = u.orders.map(o => `
+        <div class="order-item">
+          <b>[${o.type}] ${o.name}</b> • <span style="color:#fb7185;font-weight:800;">${fmt(o.price)}</span><br/>
+          <span style="font-size:11.5px;color:var(--neon-cyan);">${o.status || ""}</span> • <span style="font-size:11px;color:var(--muted);">${o.time}</span>
+          <div class="code-box">
+            <span>${o.detail}</span>
+            <button class="mini-btn" onclick="navigator.clipboard && navigator.clipboard.writeText('${o.detail.replace(/'/g, "")}');alert('Đã copy!')">Copy</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAccount() {
+      const u = getUser();
+      const box = document.getElementById("accountPanel");
+      if (!u) {
+        box.innerHTML = `<h2>👤 Tài Khoản</h2><p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Đăng nhập để lưu số dư, thẻ nạp và đơn hàng.</p><button class="btn-buy" onclick="openAuthModal()">Đăng nhập / Đăng ký</button>`;
+        return;
+      }
+      box.innerHTML = `
+        <h2>👤 ${u.username}</h2>
+        <div class="order-item">
+          Số dư: <b style="color:var(--neon-cyan);font-size:15px;">${fmt(u.balance)}</b><br/>
+          Đơn hàng: <b>${u.orders.length}</b> • Thẻ đã gửi: <b>${u.cards.length}</b>
+        </div>
+        <button class="btn-zalo" style="margin-bottom:8px;" onclick="openZaloApp()">Trao đổi riêng Zalo Admin: ${ADMIN_ZALO}</button>
+        <button class="btn-outline" style="width:100%;" onclick="logout()">Đăng xuất</button>
+      `;
+    }
+
+    /* Chatbot */
+    function toggleChat() { document.getElementById("chatDrawer").classList.toggle("show"); }
+    function askQuick(q) { document.getElementById("chatInput").value = q; sendChat(); }
+    function appendMsg(text, who) {
+      const box = document.getElementById("chatMsgs");
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+    function botReply(raw) {
+      const q = raw.toLowerCase();
+      if (q.includes("zalo") || q.includes("số điện thoại") || q.includes("sdt") || q.includes("admin")) {
+        return "Đây là Số Điện thoại Của Admin chúng tới:0395610467";
+      }
+      if (q.includes("uy tín") || q.includes("scam") || q.includes("lừa")) {
+        return "Dạ bên mình uy tín chất lượng";
+      }
+      if (q.includes("thẻ") || q.includes("nạp") || q.includes("hết hạn")) {
+        return "Web chỉ kiểm tra đúng định dạng nhà mạng, độ dài mã thẻ/seri và chống trùng thẻ đã gửi; việc kiểm tra thẻ còn hạn hay đã dùng do Admin đối soát thủ công trên Zalo 0395610467.";
+      }
+      if (q.includes("acc") || q.includes("random")) {
+        return "Hiện có 3 gói Acc Random: 10.000đ, 20.000đ và 50.000đ. Sau khi bấm mua, tin nhắn sẽ gửi sang Zalo Admin để trao đổi riêng.";
+      }
+      return "Mình chỉ trả lời theo thông tin xác thực của shop: Zalo Admin 0395610467, danh sách Trái Ác Quỷ 2D, Acc Random 10k/20k/50k và nạp thẻ kiểm tra định dạng trước khi gửi Zalo.";
+    }
+    function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      appendMsg(text, "user");
+      inp.value = "";
+      setTimeout(() => appendMsg(botReply(text), "bot"), 180);
+    }
+
+    renderShop(); updateHeader(); renderAccount(); renderOrders(); renderTopupHistory();
+  </script>
+</body>
+</html>
