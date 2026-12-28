@@ -1,0 +1,470 @@
+
+--[[
+    FOXAURA BLOX FRUITS
+    Version: 1.0
+    Developer: DenNgu
+    Type: Client-side UI
+    Compatible target: Roblox LocalScript
+
+    Features:
+    - Floating draggable icon
+    - Expandable main menu
+    - Six navigation tabs
+    - Vietnamese / English
+    - Interactive UI toggles
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+local BLUE = Color3.fromRGB(0, 190, 255)
+local DARK = Color3.fromRGB(7, 12, 22)
+local PANEL = Color3.fromRGB(13, 22, 38)
+local WHITE = Color3.fromRGB(235, 245, 255)
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "FOXAURA"
+GUI.ResetOnSpawn = false
+GUI.Parent = PlayerGui
+
+local function Create(class, props, parent)
+    local obj = Instance.new(class)
+    for k, v in pairs(props or {}) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local function Corner(obj, radius)
+    Create("UICorner", {
+        CornerRadius = UDim.new(0, radius or 10)
+    }, obj)
+end
+
+local function Stroke(obj)
+    Create("UIStroke", {
+        Color = BLUE,
+        Thickness = 1.4,
+        Transparency = 0.2
+    }, obj)
+end
+
+-- FLOATING AVATAR
+
+local Float = Create("TextButton", {
+    Name = "FloatingAvatar",
+    Size = UDim2.fromOffset(65, 65),
+    Position = UDim2.new(0, 20, 0.4, 0),
+    BackgroundColor3 = DARK,
+    Text = "🐺",
+    TextSize = 35,
+    TextColor3 = WHITE,
+    AutoButtonColor = false
+}, GUI)
+
+Corner(Float, 16)
+Stroke(Float)
+
+-- MAIN MENU
+
+local Main = Create("Frame", {
+    Name = "MainMenu",
+    Size = UDim2.new(0.88, 0, 0.76, 0),
+    Position = UDim2.new(0.06, 0, 0.12, 0),
+    BackgroundColor3 = DARK,
+    Visible = false
+}, GUI)
+
+Corner(Main, 16)
+Stroke(Main)
+
+local SizeLimit = Create("UISizeConstraint", {
+    MaxSize = Vector2.new(700, 650),
+    MinSize = Vector2.new(300, 300)
+}, Main)
+
+-- HEADER
+
+local Header = Create("Frame", {
+    Size = UDim2.new(1, 0, 0, 65),
+    BackgroundColor3 = PANEL
+}, Main)
+
+Corner(Header, 12)
+
+Create("TextLabel", {
+    Size = UDim2.new(0.7, 0, 0.55, 0),
+    Position = UDim2.fromOffset(15, 5),
+    BackgroundTransparency = 1,
+    Text = "FOXAURA",
+    TextColor3 = BLUE,
+    TextSize = 24,
+    Font = Enum.Font.GothamBlack,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
+
+Create("TextLabel", {
+    Size = UDim2.new(0.7, 0, 0.3, 0),
+    Position = UDim2.fromOffset(16, 36),
+    BackgroundTransparency = 1,
+    Text = "BLOX FRUITS • CLIENT EDITION",
+    TextColor3 = WHITE,
+    TextSize = 9,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
+
+local Close = Create("TextButton", {
+    Size = UDim2.fromOffset(38, 38),
+    Position = UDim2.new(1, -48, 0, 12),
+    BackgroundColor3 = Color3.fromRGB(90, 20, 35),
+    Text = "X",
+    TextColor3 = WHITE,
+    TextSize = 18,
+    Font = Enum.Font.GothamBold
+}, Header)
+
+Corner(Close, 9)
+
+-- NAVIGATION
+
+local Nav = Create("ScrollingFrame", {
+    Size = UDim2.new(0.29, 0, 1, -80),
+    Position = UDim2.new(0, 8, 0, 72),
+    BackgroundColor3 = PANEL,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 2,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y
+}, Main)
+
+Corner(Nav, 10)
+
+local NavLayout = Create("UIListLayout", {
+    Padding = UDim.new(0, 7),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Nav)
+
+Create("UIPadding", {
+    PaddingTop = UDim.new(0, 10),
+    PaddingLeft = UDim.new(0, 6),
+    PaddingRight = UDim.new(0, 6)
+}, Nav)
+
+-- CONTENT PANEL
+
+local Content = Create("ScrollingFrame", {
+    Size = UDim2.new(0.68, -8, 1, -80),
+    Position = UDim2.new(0.31, 0, 0, 72),
+    BackgroundColor3 = PANEL,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y
+}, Main)
+
+Corner(Content, 10)
+
+local ContentLayout = Create("UIListLayout", {
+    Padding = UDim.new(0, 9),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Content)
+
+Create("UIPadding", {
+    PaddingTop = UDim.new(0, 12),
+    PaddingLeft = UDim.new(0, 10),
+    PaddingRight = UDim.new(0, 10),
+    PaddingBottom = UDim.new(0, 12)
+}, Content)
+
+-- LANGUAGE
+
+local Language = "VN"
+
+local Texts = {
+    VN = {
+        FARM = "FARM",
+        ESP = "ESP",
+        PVP = "PVP",
+        MOD = "MOD",
+        SETTINGS = "SETTINGS",
+        AI = "AI",
+        FarmTitle = "HỖ TRỢ FARM",
+        ESPTitle = "ĐỊNH VỊ & THÔNG TIN",
+        PvpTitle = "HUẤN LUYỆN PVP",
+        ModTitle = "CÀI ĐẶT MOD",
+        SettingsTitle = "CÀI ĐẶT",
+        AiTitle = "TRỢ LÝ AI",
+        Level = "Theo dõi cấp độ",
+        Chest = "Theo dõi rương",
+        Quest = "Theo dõi nhiệm vụ",
+        Player = "Thông tin nhân vật",
+        Island = "Thông tin đảo",
+        Fruit = "Thông tin trái",
+        Aim = "Luyện tập ngắm",
+        Stats = "Thống kê luyện tập",
+        Low = "Đồ họa thấp",
+        High = "Đồ họa cao",
+        Language = "Đổi ngôn ngữ",
+        Server = "Thông tin máy chủ",
+        Analyze = "Phân tích nhân vật",
+        Assistant = "Trợ lý hướng dẫn"
+    },
+    EN = {
+        FARM = "FARM",
+        ESP = "ESP",
+        PVP = "PVP",
+        MOD = "MOD",
+        SETTINGS = "SETTINGS",
+        AI = "AI",
+        FarmTitle = "FARM ASSISTANT",
+        ESPTitle = "LOCATION & INFO",
+        PvpTitle = "PVP TRAINING",
+        ModTitle = "MOD SETTINGS",
+        SettingsTitle = "SETTINGS",
+        AiTitle = "AI ASSISTANT",
+        Level = "Level tracker",
+        Chest = "Chest tracker",
+        Quest = "Quest tracker",
+        Player = "Player information",
+        Island = "Island information",
+        Fruit = "Fruit information",
+        Aim = "Aim training",
+        Stats = "Training statistics",
+        Low = "Low graphics",
+        High = "High graphics",
+        Language = "Change language",
+        Server = "Server information",
+        Analyze = "Character analysis",
+        Assistant = "AI assistant"
+    }
+}
+
+local function T(key)
+    return Texts[Language][key] or key
+end
+
+-- NOTIFICATION
+
+local function Notify(message)
+    local Note = Create("TextLabel", {
+        Size = UDim2.new(0.8, 0, 0, 40),
+        Position = UDim2.new(0.1, 0, 0.88, 0),
+        BackgroundColor3 = PANEL,
+        Text = message,
+        TextColor3 = BLUE,
+        TextSize = 12,
+        Font = Enum.Font.GothamBold,
+        TextWrapped = true
+    }, GUI)
+
+    Corner(Note, 10)
+    Stroke(Note)
+
+    task.delay(2, function()
+        if Note.Parent then
+            Note:Destroy()
+        end
+    end)
+end
+
+-- CONTENT BUTTON
+
+local function AddButton(label, callback)
+    local Button = Create("TextButton", {
+        Size = UDim2.new(1, -5, 0, 43),
+        BackgroundColor3 = DARK,
+        Text = label,
+        TextColor3 = WHITE,
+        TextSize = 12,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = true
+    }, Content)
+
+    Corner(Button, 8)
+    Stroke(Button)
+
+    Button.Activated:Connect(callback or function()
+        Notify("Client UI module")
+    end)
+
+    return Button
+end
+
+local function AddTitle(label)
+    Create("TextLabel", {
+        Size = UDim2.new(1, -5, 0, 35),
+        BackgroundTransparency = 1,
+        Text = label,
+        TextColor3 = BLUE,
+        TextSize = 16,
+        Font = Enum.Font.GothamBlack,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, Content)
+end
+
+-- NAVIGATION DATA
+
+local Tabs = {
+    FARM = {
+        title = "FarmTitle",
+        items = {"Level", "Chest", "Quest"}
+    },
+
+    ESP = {
+        title = "ESPTitle",
+        items = {"Player", "Island", "Fruit"}
+    },
+
+    PVP = {
+        title = "PvpTitle",
+        items = {"Aim", "Stats"}
+    },
+
+    MOD = {
+        title = "ModTitle",
+        items = {"Low", "High"}
+    },
+
+    SETTINGS = {
+        title = "SettingsTitle",
+        items = {"Language", "Server"}
+    },
+
+    AI = {
+        title = "AiTitle",
+        items = {"Analyze", "Assistant"}
+    }
+}
+
+local function ShowTab(tab)
+    for _, child in ipairs(Content:GetChildren()) do
+        if child:IsA("GuiObject") then
+            child:Destroy()
+        end
+    end
+
+    ContentLayout.Parent = Content
+
+    AddTitle(T(Tabs[tab].title))
+
+    for _, item in ipairs(Tabs[tab].items) do
+        AddButton(T(item), function()
+
+            if tab == "SETTINGS" and item == "Language" then
+                Language = Language == "VN" and "EN" or "VN"
+                Notify("Language: " .. Language)
+
+                for name in pairs(Tabs) do
+                    -- Update current navigation labels
+                end
+
+                ShowTab("SETTINGS")
+                return
+            end
+
+            if tab == "MOD" then
+                Notify("Graphics settings require a supported client implementation.")
+                return
+            end
+
+            if tab == "AI" then
+                Notify("AI assistant UI ready.")
+                return
+            end
+
+            Notify(item .. " : UI module selected")
+        end)
+    end
+end
+
+local function BuildNavigation()
+    for _, child in ipairs(Nav:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+
+    for tab in pairs(Tabs) do
+        local Button = Create("TextButton", {
+            Size = UDim2.new(1, 0, 0, 43),
+            BackgroundColor3 = DARK,
+            Text = T(tab),
+            TextColor3 = WHITE,
+            TextSize = 11,
+            Font = Enum.Font.GothamBold
+        }, Nav)
+
+        Corner(Button, 8)
+        Stroke(Button)
+
+        Button.Activated:Connect(function()
+            ShowTab(tab)
+        end)
+    end
+end
+
+BuildNavigation()
+ShowTab("FARM")
+
+-- OPEN / CLOSE
+
+Float.Activated:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+Close.Activated:Connect(function()
+    Main.Visible = false
+end)
+
+-- DRAGGABLE OBJECT
+
+local function MakeDraggable(object, handle)
+    local dragging = false
+    local dragStart
+    local startPosition
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+            dragging = true
+            dragStart = input.Position
+            startPosition = object.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        ) then
+
+            local delta = input.Position - dragStart
+
+            object.Position = UDim2.new(
+                startPosition.X.Scale,
+                startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale,
+                startPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+MakeDraggable(Float, Float)
+MakeDraggable(Main, Header)
+
+Notify("FOXAURA initialized successfully")
