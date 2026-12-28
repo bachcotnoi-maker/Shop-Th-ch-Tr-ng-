@@ -1,0 +1,867 @@
+--[[
+    Name: FOX Aura - Blox Fruits Hub
+    Developer: Thạch Trọng
+    Executor: Delta Executor (Mobile/PC)
+    Theme: Neon Blue Cyberpunk
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+local Lighting = game:GetService("Lighting")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- =========================================================================
+-- CẤU HÌNH HÌNH ẢNH (AVATAR & BANNER)
+-- Cách 1: Copy 2 ảnh bạn gửi vào thư mục Delta/workspace/ và đổi tên thành:
+--         fox_avatar.png (ảnh 1) và fox_banner.png (ảnh 2)
+-- Cách 2: Upload lên Roblox rồi dán ID vào rbxassetid://... bên dưới
+-- =========================================================================
+local function LoadCustomImage(fileName, fallbackId)
+    if isfile and getcustomasset and isfile(fileName) then
+        local success, asset = pcall(function()
+            return getcustomasset(fileName)
+        end)
+        if success and asset then
+            return asset
+        end
+    end
+    return fallbackId
+end
+
+local AVATAR_IMG = LoadCustomImage("fox_avatar.png", "rbxassetid://7072718362")
+local BANNER_IMG = LoadCustomImage("fox_banner.png", "rbxassetid://7072718362")
+
+-- =========================================================================
+-- TRẠNG THÁI (STATES) & ĐA NGÔN NGỮ (VI / EN)
+-- =========================================================================
+local State = {
+    Language = "VI",
+    AutoFarmLevel = false,
+    AutoFarmChest = false,
+    FastAttack = true,
+    ESPFruit = false,
+    ESPIsland = false,
+    ESPPlayer = false,
+    AimbotPlayer = false,
+    HitboxExpander = false,
+    AntiStun = false,
+    WalkOnWater = false,
+    VisualBeli = false,
+    VisualFrag = false,
+    LowGraphics = false,
+    AIAutoPlay = false,
+    AIAutoFruitMod = false,
+    AIScanNPC = false,
+    FarmHeight = 28,
+    CurrentQuest = nil
+}
+
+local Lang = {
+    VI = {
+        Title = "FOX AURA",
+        SubTitle = "Dev: Thạch Trọng | Blox Fruits",
+        Farm = "Farm",
+        ESP = "ESP",
+        PvP = "PvP",
+        Mod = "Mod",
+        Settings = "Cài đặt",
+        AI = "AI",
+        FarmLevel = "Auto Farm Level (Võ / Melee)",
+        FarmChest = "Auto Nhặt Rương (Chest)",
+        FastAttack = "Đánh Nhanh (Fast Attack)",
+        ESPFruit = "Định vị Trái Ác Quỷ",
+        ESPIsland = "Định vị Đảo (Islands)",
+        ESPPlayer = "Định vị Người Chơi",
+        Aimbot = "Aimbot (Khóa mục tiêu)",
+        Hitbox = "Mở rộng Hitbox PvP",
+        AntiStun = "Chống choáng / Giữ khoảng cách",
+        WalkWater = "Đi trên mặt nước",
+        ModBeli = "Mod Beli Vô Hạn (Visual)",
+        ModFrag = "Mod Nguyên Thạch Vô Hạn (Visual)",
+        ModGfxLow = "Mod Đồ Họa Thấp (Tăng FPS)",
+        ModGfxHigh = "Khôi phục Đồ Họa Cao",
+        LangSwitch = "Ngôn ngữ: Tiếng Việt (Bấm đổi EN)",
+        ServerInfo = "Thông tin Server",
+        AIPlay = "AI Tự Điều Khiển Nhân Vật",
+        AIMod = "AI Tạo Mod Trái & Kiếm (Aura)",
+        AICtrl = "AI Quét & Bám Theo NPC / Player"
+    },
+    EN = {
+        Title = "FOX AURA",
+        SubTitle = "Dev: Thach Trong | Blox Fruits",
+        Farm = "Farm",
+        ESP = "ESP",
+        PvP = "PvP",
+        Mod = "Mod",
+        Settings = "Settings",
+        AI = "AI",
+        FarmLevel = "Auto Farm Level (Melee)",
+        FarmChest = "Auto Farm Chest",
+        FastAttack = "Fast Attack",
+        ESPFruit = "Devil Fruit ESP",
+        ESPIsland = "Island ESP",
+        ESPPlayer = "Player ESP",
+        Aimbot = "Aimbot (Lock Target)",
+        Hitbox = "Hitbox Expander (PvP)",
+        AntiStun = "Anti-Stun / Safe Distance",
+        WalkWater = "Walk On Water",
+        ModBeli = "Infinite Beli (Visual)",
+        ModFrag = "Infinite Fragments (Visual)",
+        ModGfxLow = "Low Graphics (FPS Boost)",
+        ModGfxHigh = "Restore High Graphics",
+        LangSwitch = "Language: English (Click for VI)",
+        ServerInfo = "Server Information",
+        AIPlay = "AI Auto-Pilot Character",
+        AIMod = "AI Generate Fruit/Sword Aura Mod",
+        AICtrl = "AI Track NPC / Players"
+    }
+}
+
+local function T(key)
+    return Lang[State.Language][key] or key
+end
+
+-- =========================================================================
+-- CHỐNG AFK
+-- =========================================================================
+LocalPlayer.Idled:Connect(function()
+    VirtualUser:Button2Down(Vector2.new(0, 0), Camera.CFrame)
+    task.wait(1)
+    VirtualUser:Button2Up(Vector2.new(0, 0), Camera.CFrame)
+end)
+
+-- =========================================================================
+-- XÓA GIAO DIỆN CŨ NẾU ĐÃ CHẠY
+-- =========================================================================
+local ParentGui = (gethui and gethui()) or CoreGui
+if ParentGui:FindFirstChild("FOX_Aura_GUI") then
+    ParentGui.FOX_Aura_GUI:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "FOX_Aura_GUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = ParentGui
+
+-- =========================================================================
+-- DẠNG 1: NÚT NỔI HÌNH VUÔNG NHỎ GỌN (KÉO THẢ ĐƯỢC)
+-- =========================================================================
+local MiniButton = Instance.new("ImageButton")
+MiniButton.Name = "MiniButton"
+MiniButton.Size = UDim2.new(0, 62, 0, 62)
+MiniButton.Position = UDim2.new(0, 20, 0.4, 0)
+MiniButton.BackgroundColor3 = Color3.fromRGB(10, 14, 24)
+MiniButton.Image = AVATAR_IMG
+MiniButton.ScaleType = Enum.ScaleType.Crop
+MiniButton.AutoButtonColor = false
+MiniButton.Parent = ScreenGui
+
+local MiniCorner = Instance.new("UICorner")
+MiniCorner.CornerRadius = UDim.new(0, 14)
+MiniCorner.Parent = MiniButton
+
+local MiniStroke = Instance.new("UIStroke")
+MiniStroke.Color = Color3.fromRGB(0, 195, 255)
+MiniStroke.Thickness = 2.5
+MiniStroke.Parent = MiniButton
+
+-- Kéo thả mượt trên Mobile/PC (phân biệt kéo và bấm mở menu)
+local dragging, dragInput, dragStart, startPos, moved = false, nil, nil, nil, false
+MiniButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        moved = false
+        dragStart = input.Position
+        startPos = MiniButton.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+MiniButton.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        if delta.Magnitude > 6 then moved = true end
+        MiniButton.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- =========================================================================
+-- DẠNG 2: MENU LỚN GẦN ĐẦY MÀN HÌNH (BANNER + TABS + NỘI DUNG)
+-- =========================================================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0.88, 0, 0.84, 0)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(9, 13, 22)
+MainFrame.Visible = false
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 14)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(0, 175, 255)
+MainStroke.Thickness = 2
+MainStroke.Parent = MainFrame
+
+-- Banner trên cùng (Ảnh 2)
+local Banner = Instance.new("ImageLabel")
+Banner.Name = "Banner"
+Banner.Size = UDim2.new(1, 0, 0, 92)
+Banner.BackgroundColor3 = Color3.fromRGB(5, 8, 15)
+Banner.Image = BANNER_IMG
+Banner.ScaleType = Enum.ScaleType.Crop
+Banner.Parent = MainFrame
+
+local BannerOverlay = Instance.new("Frame")
+BannerOverlay.Size = UDim2.new(1, 0, 1, 0)
+BannerOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+BannerOverlay.BackgroundTransparency = 0.45
+BannerOverlay.BorderSizePixel = 0
+BannerOverlay.Parent = Banner
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(0.7, 0, 0, 34)
+TitleLabel.Position = UDim2.new(0, 18, 0, 16)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "FOX AURA"
+TitleLabel.TextColor3 = Color3.fromRGB(0, 220, 255)
+TitleLabel.Font = Enum.Font.GothamBlack
+TitleLabel.TextSize = 26
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = Banner
+
+local SubTitleLabel = Instance.new("TextLabel")
+SubTitleLabel.Size = UDim2.new(0.7, 0, 0, 20)
+SubTitleLabel.Position = UDim2.new(0, 18, 0, 50)
+SubTitleLabel.BackgroundTransparency = 1
+SubTitleLabel.Text = T("SubTitle")
+SubTitleLabel.TextColor3 = Color3.fromRGB(200, 235, 255)
+SubTitleLabel.Font = Enum.Font.GothamSemibold
+SubTitleLabel.TextSize = 13
+SubTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+SubTitleLabel.Parent = Banner
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 36, 0, 36)
+CloseBtn.Position = UDim2.new(1, -48, 0, 12)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(16, 24, 40)
+CloseBtn.Text = "—"
+CloseBtn.TextColor3 = Color3.fromRGB(0, 210, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 20
+CloseBtn.Parent = Banner
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 8)
+local cbStroke = Instance.new("UIStroke", CloseBtn)
+cbStroke.Color = Color3.fromRGB(0, 185, 255)
+
+-- Chuyển đổi Dạng 1 <-> Dạng 2
+MiniButton.MouseButton1Click:Connect(function()
+    if not moved then
+        MiniButton.Visible = false
+        MainFrame.Visible = true
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    MiniButton.Visible = true
+end)
+
+-- Thanh Tab bên trái
+local TabBar = Instance.new("ScrollingFrame")
+TabBar.Size = UDim2.new(0, 128, 1, -104)
+TabBar.Position = UDim2.new(0, 10, 0, 98)
+TabBar.BackgroundColor3 = Color3.fromRGB(12, 18, 30)
+TabBar.ScrollBarThickness = 2
+TabBar.CanvasSize = UDim2.new(0, 0, 0, 0)
+TabBar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+TabBar.Parent = MainFrame
+Instance.new("UICorner", TabBar).CornerRadius = UDim.new(0, 10)
+local tbLayout = Instance.new("UIListLayout", TabBar)
+tbLayout.Padding = UDim.new(0, 6)
+tbLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+local tbPad = Instance.new("UIPadding", TabBar)
+tbPad.PaddingTop = UDim.new(0, 8)
+
+-- Khu vực nội dung bên phải
+local ContentHolder = Instance.new("Frame")
+ContentHolder.Size = UDim2.new(1, -156, 1, -104)
+ContentHolder.Position = UDim2.new(0, 146, 0, 98)
+ContentHolder.BackgroundColor3 = Color3.fromRGB(12, 18, 30)
+ContentHolder.Parent = MainFrame
+Instance.new("UICorner", ContentHolder).CornerRadius = UDim.new(0, 10)
+
+local TabButtons = {}
+local TabPages = {}
+local DynamicLabels = {}
+
+local function CreateTab(id, displayKey)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.9, 0, 0, 38)
+    btn.BackgroundColor3 = Color3.fromRGB(18, 28, 46)
+    btn.Text = T(displayKey)
+    btn.TextColor3 = Color3.fromRGB(170, 215, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 13
+    btn.Parent = TabBar
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, -12, 1, -12)
+    page.Position = UDim2.new(0, 6, 0, 6)
+    page.BackgroundTransparency = 1
+    page.ScrollBarThickness = 3
+    page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Visible = false
+    page.Parent = ContentHolder
+
+    local layout = Instance.new("UIListLayout", page)
+    layout.Padding = UDim.new(0, 8)
+    local pad = Instance.new("UIPadding", page)
+    pad.PaddingTop = UDim.new(0, 4)
+    pad.PaddingLeft = UDim.new(0, 4)
+    pad.PaddingRight = UDim.new(0, 4)
+
+    btn.MouseButton1Click:Connect(function()
+        for k, p in pairs(TabPages) do
+            p.Visible = (k == id)
+        end
+        for k, b in pairs(TabButtons) do
+            b.BackgroundColor3 = (k == id) and Color3.fromRGB(0, 140, 220) or Color3.fromRGB(18, 28, 46)
+            b.TextColor3 = (k == id) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(170, 215, 255)
+        end
+    end)
+
+    TabButtons[id] = btn
+    TabPages[id] = page
+    table.insert(DynamicLabels, {Obj = btn, Key = displayKey})
+    return page
+end
+
+local function AddToggle(page, labelKey, defaultVal, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, -6, 0, 44)
+    frame.BackgroundColor3 = Color3.fromRGB(18, 26, 42)
+    frame.Parent = page
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -80, 1, 0)
+    lbl.Position = UDim2.new(0, 12, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = T(labelKey)
+    lbl.TextColor3 = Color3.fromRGB(220, 240, 255)
+    lbl.Font = Enum.Font.GothamSemibold
+    lbl.TextSize = 13
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = frame
+    table.insert(DynamicLabels, {Obj = lbl, Key = labelKey})
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 56, 0, 26)
+    btn.Position = UDim2.new(1, -66, 0.5, -13)
+    btn.BackgroundColor3 = defaultVal and Color3.fromRGB(0, 185, 255) or Color3.fromRGB(45, 55, 75)
+    btn.Text = defaultVal and "ON" or "OFF"
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 12
+    btn.Parent = frame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 13)
+
+    local val = defaultVal
+    btn.MouseButton1Click:Connect(function()
+        val = not val
+        btn.BackgroundColor3 = val and Color3.fromRGB(0, 185, 255) or Color3.fromRGB(45, 55, 75)
+        btn.Text = val and "ON" or "OFF"
+        pcall(callback, val)
+    end)
+    return btn
+end
+
+local function AddButton(page, labelKey, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -6, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 115, 195)
+    btn.Text = T(labelKey)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 13
+    btn.Parent = page
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    table.insert(DynamicLabels, {Obj = btn, Key = labelKey})
+
+    btn.MouseButton1Click:Connect(function()
+        pcall(callback)
+    end)
+    return btn
+end
+
+local function AddInfoLabel(page, text)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -6, 0, 56)
+    lbl.BackgroundColor3 = Color3.fromRGB(16, 23, 38)
+    lbl.Text = text
+    lbl.TextColor3 = Color3.fromRGB(140, 210, 255)
+    lbl.Font = Enum.Font.Gotham
+    lbl.TextSize = 12
+    lbl.TextWrapped = true
+    lbl.Parent = page
+    Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 8)
+    return lbl
+end
+
+-- =========================================================================
+-- TẠO CÁC TAB CHỨC NĂNG
+-- =========================================================================
+local PageFarm = CreateTab("Farm", "Farm")
+local PageESP = CreateTab("ESP", "ESP")
+local PagePvP = CreateTab("PvP", "PvP")
+local PageMod = CreateTab("Mod", "Mod")
+local PageSettings = CreateTab("Settings", "Settings")
+local PageAI = CreateTab("AI", "AI")
+
+-- Mở mặc định tab Farm
+TabPages["Farm"].Visible = true
+TabButtons["Farm"].BackgroundColor3 = Color3.fromRGB(0, 140, 220)
+TabButtons["Farm"].TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- =========================================================================
+-- HÀM HỖ TRỢ BLOX FRUITS (BAY, TRANG BỊ VÕ, ĐÁNH, GOM QUÁI)
+-- =========================================================================
+local function GetHRP()
+    local char = LocalPlayer.Character
+    return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+local function TweenTo(targetCFrame, speed)
+    local hrp = GetHRP()
+    if not hrp then return end
+    speed = speed or 280
+    local distance = (hrp.Position - targetCFrame.Position).Magnitude
+    if distance < 10 then
+        hrp.CFrame = targetCFrame
+        return
+    end
+    local tween = TweenService:Create(
+        hrp,
+        TweenInfo.new(distance / speed, Enum.EasingStyle.Linear),
+        {CFrame = targetCFrame}
+    )
+    tween:Play()
+    return tween
+end
+
+local function EquipMelee()
+    local char = LocalPlayer.Character
+    local bp = LocalPlayer:FindFirstChild("Backpack")
+    if not char or not bp then return end
+    for _, tool in ipairs(bp:GetChildren()) do
+        if tool:IsA("Tool") and (tool.ToolTip == "Melee" or tool.Name:find("Combat") or tool.Name:find("Step") or tool.Name:find("Electro") or tool.Name:find("Kung") or tool.Name:find("Dragon") or tool.Name:find("Superhuman") or tool.Name:find("Death") or tool.Name:find("Sharkman") or tool.Name:find("Electric") or tool.Name:find("Talon") or tool.Name:find("Godhuman") or tool.Name:find("Sanguine")) then
+            char.Humanoid:EquipTool(tool)
+            return
+        end
+    end
+end
+
+local function DoAttack()
+    VirtualUser:CaptureController()
+    VirtualUser:Button1Down(Vector2.new(1280, 672))
+    task.wait(0.05)
+    VirtualUser:Button1Up(Vector2.new(1280, 672))
+end
+
+-- Lấy thông tin Quest cơ bản theo Level (Sea 1)
+local function GetQuestData()
+    local data = LocalPlayer:FindFirstChild("Data")
+    local level = data and data:FindFirstChild("Level") and data.Level.Value or 1
+    if level < 10 then
+        return "Bandit", CFrame.new(1059, 17, 1546)
+    elseif level < 15 then
+        return "Monkey", CFrame.new(-1598, 37, 153)
+    elseif level < 30 then
+        return "Gorilla", CFrame.new(-1598, 37, 153)
+    elseif level < 60 then
+        return "Pirate", CFrame.new(-1141, 4, 3831)
+    elseif level < 75 then
+        return "Desert Bandit", CFrame.new(897, 7, 4388)
+    else
+        return "Any", nil
+    end
+end
+
+-- =========================================================================
+-- 1. TAB FARM
+-- =========================================================================
+AddToggle(PageFarm, "FarmLevel", false, function(v)
+    State.AutoFarmLevel = v
+end)
+AddToggle(PageFarm, "FarmChest", false, function(v)
+    State.AutoFarmChest = v
+end)
+AddToggle(PageFarm, "FastAttack", true, function(v)
+    State.FastAttack = v
+end)
+
+-- Vòng lặp Auto Farm Level (bay tới NPC/Quái, gom quái, đánh võ trên cao)
+task.spawn(function()
+    while task.wait(0.15) do
+        if State.AutoFarmLevel then
+            pcall(function()
+                local hrp = GetHRP()
+                if not hrp then return end
+                local enemyName, questCFrame = GetQuestData()
+                local enemies = workspace:FindFirstChild("Enemies")
+                if not enemies then return end
+
+                local target = nil
+                local targetPos = nil
+
+                for _, mob in ipairs(enemies:GetChildren()) do
+                    local mHum = mob:FindFirstChild("Humanoid")
+                    local mHrp = mob:FindFirstChild("HumanoidRootPart")
+                    if mHum and mHrp and mHum.Health > 0 then
+                        if enemyName == "Any" or mob.Name:find(enemyName) then
+                            target = mob
+                            targetPos = mHrp.Position
+                            break
+                        end
+                    end
+                end
+
+                if target and targetPos then
+                    -- Gom các quái cùng loại lại gần nhau (Client Bring)
+                    for _, mob in ipairs(enemies:GetChildren()) do
+                        local mHrp = mob:FindFirstChild("HumanoidRootPart")
+                        local mHum = mob:FindFirstChild("Humanoid")
+                        if mHrp and mHum and mHum.Health > 0 and mob.Name == target.Name then
+                            if (mHrp.Position - targetPos).Magnitude < 220 then
+                                mHrp.CFrame = CFrame.new(targetPos)
+                                mHrp.CanCollide = false
+                                mHrp.Size = Vector3.new(25, 25, 25)
+                            end
+                        end
+                    end
+                    -- Bay lên trên đầu quái để quái không đánh tới
+                    EquipMelee()
+                    hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, State.FarmHeight, 0), targetPos)
+                    DoAttack()
+                elseif questCFrame then
+                    TweenTo(questCFrame, 260)
+                end
+            end)
+        end
+    end
+end)
+
+-- Vòng lặp Auto Farm Rương
+task.spawn(function()
+    while task.wait(0.4) do
+        if State.AutoFarmChest then
+            pcall(function()
+                local hrp = GetHRP()
+                if not hrp then return end
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if not State.AutoFarmChest then break end
+                    if obj:IsA("BasePart") and (obj.Name:find("Chest") or obj.Name:find("SilverChest") or obj.Name:find("GoldChest") or obj.Name:find("DiamondChest")) then
+                        hrp.CFrame = obj.CFrame
+                        task.wait(0.25)
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- =========================================================================
+-- 2. TAB ESP (TRÁI ÁC QUỶ, ĐẢO, NGƯỜI CHƠI)
+-- =========================================================================
+local ESPFolder = Instance.new("Folder")
+ESPFolder.Name = "FOX_Aura_ESP"
+ESPFolder.Parent = ScreenGui
+
+local function ClearESP(tag)
+    for _, v in ipairs(ESPFolder:GetChildren()) do
+        if v.Name:find(tag) then v:Destroy() end
+    end
+end
+
+local function CreateBillboard(adornee, text, color, tag)
+    if not adornee then return end
+    local bb = Instance.new("BillboardGui")
+    bb.Name = tag .. "_" .. adornee.Name
+    bb.Adornee = adornee
+    bb.Size = UDim2.new(0, 140, 0, 32)
+    bb.StudsOffset = Vector3.new(0, 3, 0)
+    bb.AlwaysOnTop = true
+    bb.Parent = ESPFolder
+
+    local txt = Instance.new("TextLabel")
+    txt.Size = UDim2.new(1, 0, 1, 0)
+    txt.BackgroundTransparency = 1
+    txt.Text = text
+    txt.TextColor3 = color
+    txt.TextStrokeTransparency = 0.2
+    txt.Font = Enum.Font.GothamBold
+    txt.TextSize = 12
+    txt.Parent = bb
+end
+
+AddToggle(PageESP, "ESPFruit", false, function(v)
+    State.ESPFruit = v
+    if not v then ClearESP("FRUIT") end
+end)
+AddToggle(PageESP, "ESPIsland", false, function(v)
+    State.ESPIsland = v
+    if not v then ClearESP("ISLAND") end
+end)
+AddToggle(PageESP, "ESPPlayer", false, function(v)
+    State.ESPPlayer = v
+    if not v then ClearESP("PLAYER") end
+end)
+
+task.spawn(function()
+    while task.wait(1.5) do
+        pcall(function()
+            local hrp = GetHRP()
+            if not hrp then return end
+
+            if State.ESPFruit then
+                ClearESP("FRUIT")
+                for _, v in ipairs(workspace:GetChildren()) do
+                    if (v:IsA("Tool") or v:IsA("Model")) and v.Name:find("Fruit") then
+                        local handle = v:FindFirstChild("Handle") or v:FindFirstChildWhichIsA("BasePart")
+                        if handle then
+                            local dist = math.floor((hrp.Position - handle.Position).Magnitude)
+                            CreateBillboard(handle, "🍎 " .. v.Name .. " [" .. dist .. "m]", Color3.fromRGB(255, 85, 255), "FRUIT")
+                        end
+                    end
+                end
+            end
+
+            if State.ESPIsland then
+                ClearESP("ISLAND")
+                local locFolder = workspace:FindFirstChild("_WorldOrigin") and workspace._WorldOrigin:FindFirstChild("Locations")
+                if locFolder then
+                    for _, loc in ipairs(locFolder:GetChildren()) do
+                        if loc:IsA("BasePart") then
+                            local dist = math.floor((hrp.Position - loc.Position).Magnitude)
+                            CreateBillboard(loc, "🏝 " .. loc.Name .. " [" .. dist .. "m]", Color3.fromRGB(0, 230, 255), "ISLAND")
+                        end
+                    end
+                end
+            end
+
+            if State.ESPPlayer then
+                ClearESP("PLAYER")
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                        local pHrp = plr.Character.HumanoidRootPart
+                        local dist = math.floor((hrp.Position - pHrp.Position).Magnitude)
+                        CreateBillboard(pHrp, "👤 " .. plr.Name .. " [" .. dist .. "m]", Color3.fromRGB(255, 215, 0), "PLAYER")
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- =========================================================================
+-- 3. TAB PVP (AIMBOT, HITBOX, ANTI-STUN, ĐI TRÊN NƯỚC)
+-- =========================================================================
+AddToggle(PagePvP, "Aimbot", false, function(v) State.AimbotPlayer = v end)
+AddToggle(PagePvP, "Hitbox", false, function(v) State.HitboxExpander = v end)
+AddToggle(PagePvP, "AntiStun", false, function(v) State.AntiStun = v end)
+AddToggle(PagePvP, "WalkWater", false, function(v) State.WalkOnWater = v end)
+
+RunService.RenderStepped:Connect(function()
+    if State.AimbotPlayer then
+        pcall(function()
+            local closest, shortest = nil, math.huge
+            local myHrp = GetHRP()
+            if not myHrp then return end
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                    local hum = plr.Character:FindFirstChild("Humanoid")
+                    if hum and hum.Health > 0 then
+                        local d = (myHrp.Position - plr.Character.HumanoidRootPart.Position).Magnitude
+                        if d < shortest and d < 350 then
+                            shortest = d
+                            closest = plr.Character.HumanoidRootPart
+                        end
+                    end
+                end
+            end
+            if closest then
+                Camera.CFrame = CFrame.new(Camera.CFrame.Position, closest.Position)
+            end
+        end)
+    end
+end)
+
+task.spawn(function()
+    while task.wait(0.8) do
+        if State.HitboxExpander then
+            pcall(function()
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                        local pHrp = plr.Character.HumanoidRootPart
+                        pHrp.Size = Vector3.new(18, 18, 18)
+                        pHrp.Transparency = 0.75
+                        pHrp.CanCollide = false
+                    end
+                end
+            end)
+        end
+        if State.WalkOnWater then
+            pcall(function()
+                local water = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("WaterBase-Plane")
+                if water then
+                    water.Size = Vector3.new(1000, 112, 1000)
+                end
+            end)
+        end
+    end
+end)
+
+-- =========================================================================
+-- 4. TAB MOD (BELI VISUAL, FRAGMENTS VISUAL, ĐỒ HỌA THẤP/CAO)
+-- =========================================================================
+AddToggle(PageMod, "ModBeli", false, function(v)
+    State.VisualBeli = v
+    pcall(function()
+        local data = LocalPlayer:FindFirstChild("Data")
+        if data and data:FindFirstChild("Beli") and v then
+            data.Beli.Value = 999999999
+        end
+    end)
+end)
+
+AddToggle(PageMod, "ModFrag", false, function(v)
+    State.VisualFrag = v
+    pcall(function()
+        local data = LocalPlayer:FindFirstChild("Data")
+        if data and data:FindFirstChild("Fragments") and v then
+            data.Fragments.Value = 999999999
+        end
+    end)
+end)
+
+AddButton(PageMod, "ModGfxLow", function()
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 9e9
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") then
+            v.Material = Enum.Material.SmoothPlastic
+        elseif v:IsA("Decal") or v:IsA("Texture") then
+            v.Transparency = 1
+        end
+    end
+end)
+
+AddButton(PageMod, "ModGfxHigh", function()
+    Lighting.GlobalShadows = true
+    Lighting.FogEnd = 1000
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("Decal") or v:IsA("Texture") then
+            v.Transparency = 0
+        end
+    end
+end)
+
+-- =========================================================================
+-- 5. TAB SETTINGS (NGÔN NGỮ & THÔNG TIN SERVER)
+-- =========================================================================
+AddButton(PageSettings, "LangSwitch", function()
+    State.Language = (State.Language == "VI") and "EN" or "VI"
+    SubTitleLabel.Text = T("SubTitle")
+    for _, item in ipairs(DynamicLabels) do
+        if item.Obj and item.Obj.Parent then
+            item.Obj.Text = T(item.Key)
+        end
+    end
+end)
+
+AddInfoLabel(PageSettings, string.format(
+    "Place ID: %s\nJob ID: %s\nPlayers: %d / %d\nDeveloper: Thạch Trọng",
+    tostring(game.PlaceId),
+    string.sub(tostring(game.JobId), 1, 18) .. "...",
+    #Players:GetPlayers(),
+    Players.MaxPlayers
+))
+
+-- =========================================================================
+-- 6. TAB AI (AUTO-PILOT, AURA MOD TRÁI/KIẾM, TRACK NPC/PLAYER)
+-- =========================================================================
+AddToggle(PageAI, "AIPlay", false, function(v)
+    State.AIAutoPlay = v
+    State.AutoFarmLevel = v
+end)
+
+AddButton(PageAI, "AIMod", function()
+    pcall(function()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local tool = char:FindFirstChildOfClass("Tool") or GetHRP()
+        if tool then
+            local part = tool:FindFirstChild("Handle") or tool
+            if not part:FindFirstChild("FOX_AI_Aura") then
+                local pe = Instance.new("ParticleEmitter")
+                pe.Name = "FOX_AI_Aura"
+                pe.Color = ColorSequence.new(Color3.fromRGB(0, 210, 255), Color3.fromRGB(120, 80, 255))
+                pe.Rate = 45
+                pe.Lifetime = NumberRange.new(0.4, 0.9)
+                pe.Speed = NumberRange.new(2, 5)
+                pe.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 0)})
+                pe.Parent = part
+            end
+        end
+    end)
+end)
+
+AddToggle(PageAI, "AICtrl", false, function(v)
+    State.AIScanNPC = v
+end)
+
+task.spawn(function()
+    while task.wait(0.5) do
+        if State.AIScanNPC then
+            pcall(function()
+                local hrp = GetHRP()
+                local enemies = workspace:FindFirstChild("Enemies")
+                if not hrp or not enemies then return end
+                for _, mob in ipairs(enemies:GetChildren()) do
+                    local mHrp = mob:FindFirstChild("HumanoidRootPart")
+                    if mHrp then
+                        hrp.CFrame = CFrame.new(hrp.Position, mHrp.Position)
+                        break
+                    end
+                end
+            end)
+        end
+    end
+end)
